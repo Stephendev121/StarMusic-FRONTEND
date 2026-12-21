@@ -5,6 +5,7 @@ export default function Player({ currentSong, isPlaying, togglePlay, onNext, onP
   const [showSharePopup, setShowSharePopup] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [seekPercent, setSeekPercent] = useState(null); 
 
   if (!currentSong) return null;
 
@@ -20,7 +21,16 @@ export default function Player({ currentSong, isPlaying, togglePlay, onNext, onP
   };
 
   const progress = duration ? (currentTime / duration) * 100 : 0;
-  const handleSeekChange = (e) => onSeek((e.target.value / 100) * duration);
+  const displayPercent = seekPercent !== null ? seekPercent : progress;
+  const displayTime = duration ? (displayPercent / 100) * duration : 0;
+
+  const startSeek = (e) => setSeekPercent(Number(e.target.value));
+  const moveSeek = (e) => setSeekPercent(Number(e.target.value));
+  const endSeek = (e) => {
+    const percent = Number(e.target.value);
+    if (duration) onSeek((percent / 100) * duration);
+    setSeekPercent(null);
+  };
 
   const shareText = `Listen to ${trackName} by ${artistName} on StarMusic`;
   const shareUrl = window.location.href;
@@ -98,13 +108,31 @@ export default function Player({ currentSong, isPlaying, togglePlay, onNext, onP
             </div>
           )}
 
-          <div className="flex items-center gap-2 sm:gap-3 mb-2">
-            <span className="text-[11px] sm:text-xs text-gray-400 w-8 sm:w-10 text-right shrink-0">{formatTime(currentTime)}</span>
-            <input type="range" min="0" max="100" value={progress} onChange={handleSeekChange} className="flex-1 min-w-0 h-1.5 bg-gray-700 rounded-full appearance-none cursor-pointer accent-green-500" />
+          {/* SEEK BAR - draggable */}
+          <div className="flex items-center gap-2 sm:gap-3 mb-2 py-1">
+            <span className={`text-[11px] sm:text-xs w-8 sm:w-10 text-right shrink-0 ${seekPercent !== null ? 'text-green-400 font-bold' : 'text-gray-400'}`}>{formatTime(displayTime)}</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              step="0.1"
+              value={displayPercent}
+              onPointerDown={startSeek}
+              onChange={moveSeek}
+              onPointerUp={endSeek}
+              onTouchEnd={endSeek}
+              onKeyUp={endSeek}
+              className="seek-bar flex-1 min-w-0 cursor-pointer touch-none"
+              style={{ background: `linear-gradient(to right, #22c55e ${displayPercent}%, #374151 ${displayPercent}%)` }}
+            />
             <span className="text-[11px] sm:text-xs text-gray-400 w-8 sm:w-10 shrink-0">{formatTime(duration)}</span>
           </div>
+          <style>{`
+            .seek-bar { -webkit-appearance:none; appearance:none; height:6px; border-radius:9999px; outline:none; }
+            .seek-bar::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:#fff; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.6); }
+            .seek-bar::-moz-range-thumb { width:18px; height:18px; border:none; border-radius:50%; background:#fff; cursor:pointer; }
+          `}</style>
 
-          {/* Mobile: artwork + name + play in one row. Desktop: full row */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <img src={artwork} className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg shrink-0" alt={trackName} />
             <div className="flex-1 text-left min-w-0">
@@ -134,12 +162,11 @@ export default function Player({ currentSong, isPlaying, togglePlay, onNext, onP
               </button>
               <div className="hidden md:flex items-center gap-2 text-gray-400">
                 <span>🔊</span>
-                <input type="range" min="0" max="1" step="0.1" value={volume} onChange={(e) => setVolume(e.target.value)} className="w-24 accent-green-500" />
+                <input type="range" min="0" max="1" step="0.1" value={volume} onChange={(e) => setVolume(Number(e.target.value))} className="w-24 accent-green-500" />
               </div>
             </div>
           </div>
 
-          {/* Mobile second row: shuffle/repeat/share/comment icons */}
           <div className="flex sm:hidden items-center justify-between mt-2 px-1">
             <button onClick={setIsShuffle} className={isShuffle ? 'text-green-500 text-xs font-bold' : 'text-gray-400 text-xs'}>🔀 Shuffle</button>
             <button onClick={() => setIsRepeat(!isRepeat)} className={isRepeat ? 'text-green-500 text-xs font-bold' : 'text-gray-400 text-xs'}>🔁 Repeat</button>
