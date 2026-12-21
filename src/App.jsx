@@ -59,14 +59,14 @@ export default function App() {
   useEffect(() => {
     const saved = localStorage.getItem('recentSearches');
     if (saved) setRecentSearches(JSON.parse(saved));
-    loadSongs(); // Home auto Recent Hits
+    loadSongs();
     if (user) loadPlaylistsFromBackend();
   }, []);
 
   const loadSongs = async () => {
     setIsLoading(true); setIsSearching(false);
     try {
-      const data = await songAPI.getAll(); // api.js: recent tamil hits via backend
+      const data = await songAPI.getAll();
       setSongs(Array.isArray(data) ? data : []);
     } catch (e) {
       console.error(e);
@@ -230,11 +230,11 @@ export default function App() {
   const totalPlaylistSongs = playlists.reduce((t, p) => t + (p.songs?.length || 0), 0);
 
   return (
-    <div className="min-h-screen bg-[#0F0F0F] text-white pb-32 md:pb-40 overflow-x-hidden">
-      {toast && <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-green-500 text-black font-bold px-6 py-3 rounded-full shadow-2xl text-sm">{toast}</div>}
+    <div className="min-h-screen bg-[#0F0F0F] text-white pb-40 md:pb-40 overflow-x-hidden w-full">
+      {toast && <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-green-500 text-black font-bold px-4 sm:px-6 py-3 rounded-full shadow-2xl text-sm max-w-[90vw] text-center">{toast}</div>}
       {showAuthModal && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setShowAuthModal(false)}>
-          <div onClick={(e) => e.stopPropagation()}>
+          <div className="w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
             {authMode === 'login' ? <Login onLoginSuccess={handleAuthSuccess} onSwitchToRegister={() => setAuthMode('register')} /> : <Register onRegisterSuccess={handleAuthSuccess} onSwitchToLogin={() => setAuthMode('login')} />}
           </div>
         </div>
@@ -248,35 +248,36 @@ export default function App() {
               {playlists.length === 0 && <p className="text-gray-500 text-sm">No playlists yet. Create one below.</p>}
               {playlists.map((playlist) => (
                 <button key={playlist.id || playlist._id} onClick={() => addToSelectedPlaylist(playlist.id || playlist._id)} className="w-full text-left bg-gray-800 hover:bg-gray-700 rounded-xl px-4 py-3 flex justify-between items-center transition">
-                  <span className="font-medium text-sm">{playlist.name}</span><span className="text-gray-400 text-xs">{playlist.songs?.length || 0} songs</span>
+                  <span className="font-medium text-sm truncate">{playlist.name}</span><span className="text-gray-400 text-xs shrink-0">{playlist.songs?.length || 0} songs</span>
                 </button>
               ))}
             </div>
             <div className="mt-4 pt-4 border-t border-gray-800">
               <div className="flex gap-2">
-                <input value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} placeholder="New playlist name..." className="flex-1 bg-gray-800 rounded-full px-4 py-2 text-sm outline-none" />
-                <button onClick={createPlaylist} className="bg-green-500 text-black font-bold px-4 rounded-full text-sm">Create</button>
+                <input value={newPlaylistName} onChange={(e) => setNewPlaylistName(e.target.value)} placeholder="New playlist name..." className="flex-1 min-w-0 bg-gray-800 rounded-full px-4 py-2 text-sm outline-none" />
+                <button onClick={createPlaylist} className="shrink-0 bg-green-500 text-black font-bold px-4 rounded-full text-sm">Create</button>
               </div>
             </div>
             <button onClick={() => setPendingSong(null)} className="w-full mt-3 text-gray-400 text-sm py-2 hover:text-white">Cancel</button>
           </div>
         </div>
       )}
-      <div className="sticky top-0 z-10 bg-[#0F0F0F]/90 backdrop-blur-md p-4 border-b border-gray-800">
-        <div className="flex items-center justify-between max-w-6xl mx-auto">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight"><span className="bg-gradient-to-r from-green-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent">StarMusic</span><span className="ml-2 text-xl">🎶</span></h1>
-          <p className="mx-auto text-center text-sm md:text-base font-medium tracking-[0.18em] text-gray-300 uppercase hidden md:block">Music of Your Choice</p>
-          <div className="flex gap-2 flex-wrap justify-end items-center">
-            <button onClick={goHome} className={`px-5 py-2 rounded-full text-sm font-bold transition ${activeTab === 'home' && !isSearching ? 'bg-white text-black' : 'bg-green-500 text-black hover:bg-green-400'}`}>Home</button>
-            <button onClick={() => setActiveTab('favourites')} className={`px-4 py-2 rounded-full text-sm font-medium transition ${activeTab === 'favourites' ? 'bg-pink-500 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>Favourites ({favourites.length})</button>
-            <button onClick={() => setActiveTab('playlist')} className={`px-4 py-2 rounded-full text-sm font-medium transition ${activeTab === 'playlist' ? 'bg-white text-black' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>Playlist ({totalPlaylistSongs})</button>
-            {user?.role === 'admin' && (<button onClick={() => setActiveTab(activeTab === 'admin' ? 'home' : 'admin')} className={`px-4 py-2 rounded-full text-sm font-bold transition ${activeTab === 'admin' ? 'bg-yellow-500 text-black' : 'bg-yellow-600 text-white hover:bg-yellow-500'}`}>{activeTab === 'admin' ? 'Close Admin' : 'Admin'}</button>)}
-            <div className="relative" ref={profileMenuRef}>
+      <div className="sticky top-0 z-10 bg-[#0F0F0F]/90 backdrop-blur-md p-3 sm:p-4 border-b border-gray-800">
+        {/* Mobile: logo row, then nav scroll row. Desktop: one row */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 max-w-6xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight shrink-0"><span className="bg-gradient-to-r from-green-400 via-emerald-300 to-teal-400 bg-clip-text text-transparent">StarMusic</span><span className="ml-2 text-xl">🎶</span></h1>
+          <p className="mx-auto text-center text-sm md:text-base font-medium tracking-[0.18em] text-gray-300 uppercase hidden lg:block">Music of Your Choice</p>
+          <div className="flex gap-2 flex-nowrap overflow-x-auto pb-1 lg:pb-0 justify-start lg:justify-end items-center w-full lg:w-auto">
+            <button onClick={goHome} className={`shrink-0 px-4 sm:px-5 py-2 rounded-full text-sm font-bold transition ${activeTab === 'home' && !isSearching ? 'bg-white text-black' : 'bg-green-500 text-black hover:bg-green-400'}`}>Home</button>
+            <button onClick={() => setActiveTab('favourites')} className={`shrink-0 px-3 sm:px-4 py-2 rounded-full text-sm font-medium transition ${activeTab === 'favourites' ? 'bg-pink-500 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>Favourites ({favourites.length})</button>
+            <button onClick={() => setActiveTab('playlist')} className={`shrink-0 px-3 sm:px-4 py-2 rounded-full text-sm font-medium transition ${activeTab === 'playlist' ? 'bg-white text-black' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>Playlist ({totalPlaylistSongs})</button>
+            {user?.role === 'admin' && (<button onClick={() => setActiveTab(activeTab === 'admin' ? 'home' : 'admin')} className={`shrink-0 px-3 sm:px-4 py-2 rounded-full text-sm font-bold transition ${activeTab === 'admin' ? 'bg-yellow-500 text-black' : 'bg-yellow-600 text-white hover:bg-yellow-500'}`}>{activeTab === 'admin' ? 'Close Admin' : 'Admin'}</button>)}
+            <div className="relative shrink-0" ref={profileMenuRef}>
               <button type="button" onClick={() => setShowProfileMenu(prev => !prev)} className="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center transition overflow-hidden">
                 {showProfileMenu ? <span className="text-white text-xl">✕</span> : user ? <span className="w-full h-full bg-green-500 text-black font-bold flex items-center justify-center text-sm">{user.name?.charAt(0).toUpperCase()}</span> : <span className="text-gray-300">👤</span>}
               </button>
               {showProfileMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-[#1A1A1A] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden z-50">
+                <div className="fixed sm:absolute right-3 sm:right-0 top-[110px] sm:top-auto mt-2 w-[calc(100vw-24px)] max-w-64 bg-[#1A1A1A] border border-gray-800 rounded-2xl shadow-2xl overflow-hidden z-50">
                   {user ? (
                     <>
                       <div className="p-4 border-b border-gray-800"><p className="font-bold text-sm truncate">{user.name}</p><p className="text-gray-400 text-xs truncate">{user.email}</p><p className="text-green-400 text-xs mt-1 capitalize">Role: {user.role}</p></div>
@@ -301,18 +302,17 @@ export default function App() {
             </div>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto mt-4">
-          {/* Search: Button + Enter both work */}
+        <div className="max-w-6xl mx-auto mt-3 sm:mt-4">
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); handleSearch(); }}>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search any song, artist..." className="flex-1 bg-gray-800 rounded-full px-5 py-3 text-sm outline-none placeholder-gray-500 focus:bg-gray-700 transition" />
-            <button type="submit" className="bg-green-500 hover:bg-green-400 text-black font-bold px-6 rounded-full text-sm transition">Search</button>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search any song, artist..." className="flex-1 min-w-0 bg-gray-800 rounded-full px-4 sm:px-5 py-3 text-sm outline-none placeholder-gray-500 focus:bg-gray-700 transition" />
+            <button type="submit" className="shrink-0 bg-green-500 hover:bg-green-400 text-black font-bold px-4 sm:px-6 rounded-full text-sm transition">Search</button>
           </form>
           {recentSearches.length > 0 && (
             <div className="mt-3">
               <div className="flex items-center justify-between mb-2"><span className="text-xs text-gray-500 font-medium">Recent Searches</span><button onClick={clearAllRecentSearches} className="text-xs text-gray-500 hover:text-red-400 transition">Clear All</button></div>
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {recentSearches.map((keyword) => (
-                  <div key={keyword} className={`flex items-center gap-1.5 pl-3.5 pr-1.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${query === keyword ? 'bg-green-500 text-black' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>
+                  <div key={keyword} className={`shrink-0 flex items-center gap-1.5 pl-3.5 pr-1.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${query === keyword ? 'bg-green-500 text-black' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}>
                     <button onClick={() => handleKeywordClick(keyword)}>{keyword}</button>
                     <button onClick={() => deleteRecentSearch(keyword)} className="w-5 h-5 flex items-center justify-center rounded-full bg-gray-700 hover:bg-red-500 hover:text-white text-gray-400 transition text-[10px]">✕</button>
                   </div>
@@ -322,7 +322,7 @@ export default function App() {
           )}
         </div>
       </div>
-      <div className="max-w-6xl mx-auto p-4">
+      <div className="max-w-6xl mx-auto p-3 sm:p-4">
         {activeTab === 'home' ? (
           <>
             <h2 className="text-lg font-bold mb-4">{isSearching ? `Results for "${query}"` : 'Recent Hits'}</h2>
@@ -336,7 +336,7 @@ export default function App() {
         ) : activeTab === 'favourites' ? (
           <>
             <h2 className="text-lg font-bold mb-4">Favourites ({favourites.length})</h2>
-            {favourites.length === 0 ? <div className="text-center py-20"><p className="text-gray-400 text-lg font-medium">No favourite songs yet</p><p className="text-gray-500 text-sm mt-2">Like a song from the Home page and it will appear here.</p></div> : (
+            {favourites.length === 0 ? <div className="text-center py-20 px-4"><p className="text-gray-400 text-lg font-medium">No favourite songs yet</p><p className="text-gray-500 text-sm mt-2">Like a song from the Home page and it will appear here.</p></div> : (
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
                 {favourites.map((song) => <SongCard key={song._id || song.trackId} song={song} onPlay={playSong} onAdd={openAddToPlaylist} onLike={likeSong} likes={likes} currentSong={currentSong} isPlaying={isPlaying} onDownload={handleDownload} />)}
               </div>
