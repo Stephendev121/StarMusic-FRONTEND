@@ -8,7 +8,7 @@ StarMusic is a full-stack music streaming web application where users can search
 - Backend Health: https://starmusic-backend-3vjx.onrender.com/health
 
 ## Features
-- Home page automatically loads Recent Hits from backend
+- Home page automatically loads Recent Hits from backend (wait for a minute, while it has to fetch the songs from backend)
 - Search any song/artist using Search button or pressing Enter
 - Recent searches history
 - Music player with play/pause, next/previous, seek bar, volume, shuffle and repeat
