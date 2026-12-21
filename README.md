@@ -1,51 +1,72 @@
-# StarMusic - Frontend
+# StarMusic Frontend 🎶
 
-Music streaming web application built with React. This is the frontend part of StarMusic full-stack app.
+StarMusic is a full-stack music streaming web application where users can search any song, play music, create playlists, like favourites, download songs, and share songs. Songs, search, playlists, authentication and downloading are managed through backend API services.
+
+## Live Demo
+- Frontend: https://starmusic-frontend.netlify.app/
+- Backend API: https://starmusic-backend-3vjx.onrender.com
+- Backend Health: https://starmusic-backend-3vjx.onrender.com/health
 
 ## Features
-- Home page loads songs from Backend API (not static)
-- Search songs via Backend API `/api/songs/search`
-- Play/Pause, Next/Previous, Shuffle, Repeat, Volume control
+- Home page automatically loads Recent Hits from backend
+- Search any song/artist using Search button or pressing Enter
+- Recent searches history
+- Music player with play/pause, next/previous, seek bar, volume, shuffle and repeat
+- Up Next queue with reorder option
 - Like songs and view Favourites
-- Create Playlist, Add songs to Playlist (Backend API)
-- Download songs via Backend API `/api/songs/:id/download`
-- User Registration and Login with JWT Authentication
-- Admin Panel to Add, Update, Delete songs (Admin role only)
-- Recent searches, Comments, Up Next queue with drag reorder
-- Fully responsive for mobile and desktop
+- User registration and login with JWT authentication
+- Login persists on refresh using backend `/auth/me` API
+- Create, view and delete playlists through backend API
+- Add/remove songs from playlists through backend API
+- Download songs through backend API
+- Share songs via WhatsApp, Facebook, X, Telegram, Instagram and copy link
+- Admin panel for admin users to add, update and delete songs
+- Fully responsive mobile, tablet and desktop design
 
 ## Tech Stack
-- React 19 (Vite)
-- Tailwind CSS 4
-- Fetch API for Backend communication
+- React.js
+- Vite
+- Tailwind CSS
+- JavaScript
+- HTML5 Audio API
 
 ## Project Structure
-- src/App.jsx - Main app with all pages logic
-- src/components/ - Header, Player, Playlist, SongCard
-- src/pages/ - Login.jsx, Register.jsx, AdminPanel.jsx
-- src/services/api.js - All backend API calls (Auth, Songs, Playlists)
+src/
+  components/   SongCard, Player, Playlist
+  pages/        Login, Register, AdminPanel
+  services/     api.js - all backend API calls
+  App.jsx
+  main.jsx
+  index.css
 
-## API Integration
-This frontend connects to Backend running on http://localhost:5000/api
-- GET /api/songs - Get all songs
-- GET /api/songs/search?q= - Search songs
-- POST /api/auth/register - User registration
-- POST /api/auth/login - User login
-- POST /api/songs - Add song (Admin)
-- PUT /api/songs/:id - Update song (Admin)
-- DELETE /api/songs/:id - Delete song (Admin)
-- POST /api/playlists - Create playlist
-- GET /api/songs/:id/download - Download song
+## Backend API Integration
+All data is managed through backend services, frontend does not use static songs.
+- Auth API: register, login, get current user
+- Songs API: recent hits, search any song, admin add/update/delete, download
+- Playlist API: get, create, add song, remove song, delete playlist
 
-## How to Run Locally
-1. Clone frontend repo: git clone https://github.com/your-username/starmusic-frontend.git
-2. Install dependencies: npm install
-3. Start Backend first (see backend repo)
-4. Run frontend: npm run dev
-5. Open http://localhost:5173
+## Environment Variable
+Create `.env` file in frontend root:
+VITE_API_URL=http://localhost:5000/api
 
-## Note
-Make sure backend is running on port 5000 before starting frontend, otherwise songs will not load.
+For production on Netlify:
+VITE_API_URL=https://starmusic-backend-3vjx.onrender.com/api
+
+## Run Locally
+git clone <frontend-repo-url>
+cd <frontend-folder>
+npm install
+npm run dev
+
+Open http://localhost:5173
+
+## Build
+npm run build
+
+## Deployment
+- Frontend deployed on Netlify
+- Backend deployed on Render
+- Database MongoDB Atlas
 
 ## Author
-Your Name
+StarMusic - Music of Your Choice
