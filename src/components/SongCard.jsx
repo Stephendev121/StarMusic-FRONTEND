@@ -1,20 +1,35 @@
-export default function SongCard({ song, onPlay, onAdd, onLike, likes, currentSong, isPlaying, onDownload }) {
-  const isCurrent = currentSong && currentSong.trackId === song.trackId;
+export default function SongCard({ song, onPlay, onAdd, onLike, likes = {}, currentSong, isPlaying, onDownload }) {
+  const songId = song.trackId || song._id || song.id;
+  const currentId = currentSong?.trackId || currentSong?._id || currentSong?.id;
+  const isCurrent = currentSong && currentId === songId;
+
+  const trackName = song.trackName || song.title || song.name || 'Unknown Song';
+  const artistName = song.artistName || song.artist || 'Unknown Artist';
+  const previewUrl = song.previewUrl || song.audioUrl || song.url || '';
+
+  const artworkRaw = song.artworkUrl100 || song.artwork || song.imageUrl || song.coverImage || song.image || '';
+  const artwork = artworkRaw
+    ? artworkRaw.replace('100x100', '300x300')
+    : 'https://via.placeholder.com/300x300/1A1A1A/FFFFFF?text=StarMusic';
 
   const handleDownload = async (e) => {
     e.stopPropagation();
+    if (!previewUrl) {
+      if (onDownload) onDownload('Download failed');
+      return;
+    }
     try {
-      const response = await fetch(song.previewUrl);
+      const response = await fetch(previewUrl);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${song.trackName} - ${song.artistName}.mp3`;
+      a.download = `${trackName} - ${artistName}.mp3`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      if (onDownload) onDownload(song.trackName);
+      if (onDownload) onDownload(trackName);
     } catch (error) {
       if (onDownload) onDownload('Download failed');
     }
@@ -23,7 +38,7 @@ export default function SongCard({ song, onPlay, onAdd, onLike, likes, currentSo
   return (
     <div className="bg-[#1A1A1A] rounded-2xl p-3 hover:bg-[#232323] transition group cursor-pointer" onClick={() => onPlay(song)}>
       <div className="relative">
-        <img src={song.artworkUrl100.replace('100x100', '300x300')} className="w-full aspect-square object-cover rounded-xl" alt={song.trackName} />
+        <img src={artwork} className="w-full aspect-square object-cover rounded-xl" alt={trackName} />
         
         {isCurrent && (
           <div className="absolute inset-0 bg-black/60 rounded-xl flex items-center justify-center">
@@ -47,12 +62,12 @@ export default function SongCard({ song, onPlay, onAdd, onLike, likes, currentSo
           </button>
         )}
       </div>
-      <p className={`font-semibold mt-3 truncate text-sm ${isCurrent ? 'text-green-500' : 'text-white'}`}>{song.trackName}</p>
-      <p className="text-gray-400 text-xs truncate">{song.artistName}</p>
+      <p className={`font-semibold mt-3 truncate text-sm ${isCurrent ? 'text-green-500' : 'text-white'}`}>{trackName}</p>
+      <p className="text-gray-400 text-xs truncate">{artistName}</p>
       <div className="flex items-center justify-between mt-3" onClick={(e) => e.stopPropagation()}>
         <button onClick={() => onLike(song)} className="flex items-center gap-1 text-gray-400 hover:text-pink-500 text-xs">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
-          {likes[song.trackId] || 0}
+          {likes[songId] || 0}
         </button>
         <div className="flex gap-1">
           <button onClick={() => onAdd(song)} className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-800 hover:bg-gray-700 text-white" title="Add to playlist">
