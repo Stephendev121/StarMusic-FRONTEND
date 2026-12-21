@@ -69,4 +69,5 @@ npm run build
 - Database MongoDB Atlas
 
 ## Author
-StarMusic - Music of Your Choice
+Stephen K
+(Star Music)
